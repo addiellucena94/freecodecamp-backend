@@ -1,32 +1,50 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Timestamp Microservice</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+    input, button { padding: 8px; font-size: 1rem; }
+    #result { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Timestamp Microservice</h1>
+  <p>Enter a date string or timestamp:</p>
+  <input id="inputDate" placeholder="e.g. 2015-12-25 or 1451001600000" />
+  <button id="getTimestamp">Get Timestamp</button>
 
-<html>
-   <head>
-      <title>Timestamp Microservice | freeCodeCamp.org</title>
-      <link rel="shortcut icon" href="https://cdn.freecodecamp.org/universal/favicons/favicon-32x32.png" type="image/x-icon"/>
-      <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet" type="text/css">
-      <link href="style.css" rel="stylesheet" type="text/css">
-   </head>
+  <div id="result"></div>
 
-   <body>
-    <h1>Timestamp Microservice</h1>
-    <hr />
-    <div class="container">
-      <h2>Example Usage:</h2>
-      <ul>
-        <li><a href="api/2015-12-25">[project url]/api/2015-12-25</a></li>
-        <li><a href="api/1451001600000">[project url]/api/1451001600000</a></li>
-      </ul>
+  <script>
+    const input = document.getElementById('inputDate');
+    const btn = document.getElementById('getTimestamp');
+    const result = document.getElementById('result');
 
-      <h2>Example Output:</h2>
-      <p>
-        <code>{"unix":1451001600000, "utc":"Fri, 25 Dec 2015 00:00:00 GMT"}</code>
-      </p>
-    </div>
-    <div class="footer">
-      <p>
-        By <a href="https://www.freecodecamp.org/">freeCodeCamp.org</a>
-      </p>
-    </div>
-  </body>
+    btn.addEventListener('click', () => {
+      let val = input.value.trim();
+
+      // Construct API URL
+      let url = '/api/timestamp';
+      if (val) url += `/${val}`;
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) {
+            result.textContent = 'Error: ' + data.error;
+          } else {
+            result.innerHTML = `
+              <p><strong>Unix Timestamp:</strong> ${data.unix}</p>
+              <p><strong>UTC Time:</strong> ${data.utc}</p>
+            `;
+          }
+        })
+        .catch(() => {
+          result.textContent = 'Error fetching data.';
+        });
+    });
+  </script>
+</body>
 </html>
